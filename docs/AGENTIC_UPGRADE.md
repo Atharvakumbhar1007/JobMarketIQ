@@ -53,3 +53,18 @@ Start the existing backend as above and the existing React frontend with `cd fro
 ### Next milestone
 
 Private PDF parsing and candidate skill extraction. Do not upload personal resumes into the repository; use synthetic fixtures for tests. Build explainable per-vacancy matching after sufficient real job requirements have been collected.
+
+
+## Resume intelligence (Phase 04)
+
+Install `requirements-resume.txt` in addition to existing dependencies, then start the existing backend and frontend. Open Career tools → Resume Intelligence. Upload a text-based PDF of at most 5 MiB and 10 pages; the frontend sends a raw `application/pdf` request to `POST /api/resume/analyze`. The parser uses pypdf and an explicit skills dictionary. The endpoint returns page count and skill mentions only, not raw text, filename or contact fields. Skills can be deselected in the browser for the current session; no profile is saved or connected to the matching engine yet. Skills are mentions, not proof of ability. Encrypted, corrupted, oversized and textless PDFs are rejected. OCR, experience extraction and eligibility evaluation are not implemented.
+
+### Validation and limitations
+
+- `pip install -r requirements-resume-test.txt` adds the test fixture generator.
+- `python -m pytest tests/test_live_jobs.py tests/test_resume.py -q`: 20 isolated tests passed (10 new resume tests).
+- `node --test frontend/tests/*.test.mjs`: 15 client tests passed (7 new resume tests).
+- JSX transpilation syntax checks passed for App, Sidebar and ResumePage.
+- Full frontend build/browser testing, full upstream regression, and network calls to employer boards remain unverified. These patches come from a partial snapshot, not a full clone.
+- The parser limits request bytes, page count and extracted text, but these do not fully defend against malicious PDFs or decompression resource exhaustion. Before deployment, use an isolated worker with CPU/memory/time limits, authentication, rate limiting, strict CORS, HTTPS and review dependency vulnerabilities. Do not expose this endpoint to the public yet. Never log or commit real resume content.
+- Next: explainable per-vacancy matching using reviewed skills and explicit requirements. Do not infer years of experience or graduation eligibility from keyword matches.

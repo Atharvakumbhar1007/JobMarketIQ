@@ -1,10 +1,10 @@
 # JobMarketIQ 🧠📊
 
-**AI-powered Job Market & Salary Intelligence Platform**
+**AI-powered Job Market & Career Intelligence Platform**
 
 JobMarketIQ is an end-to-end data science platform that analyzes job-market data to identify skill demand, salary trends, location opportunities, and personalized skill gaps. 
 
-![Project Complete](https://img.shields.io/badge/Status-Complete-success)
+![Upgrade In Development](https://img.shields.io/badge/Upgrade-In%20development-blue)
 ![Python 3.13](https://img.shields.io/badge/Python-3.13-blue)
 ![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688)
 ![React](https://img.shields.io/badge/Frontend-React+Vite-61DAFB)
@@ -12,10 +12,18 @@ JobMarketIQ is an end-to-end data science platform that analyzes job-market data
 
 ## 🎯 Features
 
-1. **Skill Demand Analysis**: NLP-powered extraction of technical skills from job postings to highlight the most in-demand technologies across the Indian tech market.
-2. **Salary Intelligence**: Machine Learning prediction model (RandomForest) to estimate salaries based on role, location, experience, and work mode. Achieved **R² = 0.98** and **MAE = 1.15 LPA**.
+1. **Skill Demand Analysis**: NLP-powered extraction of technical skills from job postings to highlight the most in-demand technologies in the synthetic demonstration dataset.
+2. **Salary Intelligence**: Machine Learning prediction model (RandomForest) to estimate salaries based on role, location, experience, and work mode. The original README reported **R² = 0.98** and **MAE = 1.15 LPA** on the synthetic-data project; these do not establish real-world predictive performance.
 3. **Personalized Skill Gap Analyzer**: Compares a user's current tech stack against market requirements for a target role, highlighting missing high-value skills.
 4. **Interactive Dashboard**: Modern, glassmorphism-styled React dashboard with Plotly charts visualizing geographic hotspots, remote work trends, and company hiring volumes.
+
+## JobMarketIQ 2.0 — career tools (development)
+
+- Live Jobs: configured Greenhouse employer feeds, title/location filters and source application URLs. Listings are separate from the synthetic analytics dataset; eligibility and link availability are not independently verified.
+- Resume Intelligence: upload a text-based PDF locally, extract dictionary-based skill mentions, review and select skills for the current session. No resume content or profile is intentionally persisted by this feature; no LLM call is made.
+- Planned: per-vacancy matching, experience and eligibility evidence, LangGraph orchestration, application drafts and tracking, scheduling.
+
+The new endpoints and frontend clients have isolated tests; the complete application, live employer feeds and browser rendering remain unverified. This is not a production-ready upload service. The legacy analytics and salary models use synthetic data; never treat those rows as current vacancies.
 
 ## 🏗️ Architecture & Technology Stack
 
@@ -68,6 +76,7 @@ python -m venv .venv
 
 # Install requirements
 pip install -r requirements.txt
+pip install -r requirements-resume.txt
 
 # Run the synthetic data generator
 python scripts/generate_dataset.py
@@ -91,3 +100,15 @@ npm run dev
 ```
 
 Visit `http://localhost:5173` to view the interactive dashboard. Visit `http://localhost:8000/docs` to view the FastAPI interactive API documentation.
+
+### 3. Career tools setup and tests
+
+See [the upgrade guide](docs/AGENTIC_UPGRADE.md) for employer board configuration. Open Career tools → Live Jobs or Resume Intelligence. For resume parsing, use a text-based PDF (max 5 MiB / 10 pages); scanned and encrypted PDFs are unsupported. Review skill mentions before using them. Selection is temporary, and experience and eligibility are not calculated yet.
+
+```bash
+pip install -r requirements-resume-test.txt
+python -m pytest tests/test_live_jobs.py tests/test_resume.py -q
+node --test frontend/tests/*.test.mjs
+```
+
+Run the complete regression suite and frontend build in the full clone before deployment. The added upload endpoint is for local development only; before exposing it publicly, add authentication, rate limits, isolated PDF processing with resource/time limits, dependency security review, strict CORS and HTTPS. Never commit real resumes or secrets. Review the existing tracked `.env` privately and rotate any exposed credentials.
