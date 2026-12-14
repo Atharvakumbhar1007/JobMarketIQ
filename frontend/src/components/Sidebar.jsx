@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 const NAV_ITEMS = [
   { id: 'overview', icon: '📊', label: 'Dashboard' },
   { id: 'skills', icon: '🧠', label: 'Skill Demand' },
@@ -29,11 +27,22 @@ export default function Sidebar({ active, onNavigate }) {
             <span>{item.label}</span>
           </button>
         ))}
+        <div className="nav-section-label">Career tools</div>
+        <button
+          className={`nav-item ${active === 'liveJobs' ? 'active' : ''}`}
+          aria-current={active === 'liveJobs' ? 'page' : undefined}
+          onClick={() => onNavigate('liveJobs')}
+          style={{ width: '100%', textAlign: 'left' }}
+        >
+          <span className="nav-icon">💼</span>
+          <span>Live Jobs</span>
+        </button>
       </nav>
       <div style={{ padding: '16px 24px', borderTop: '1px solid var(--color-border)' }}>
         <div style={{ fontSize: '11px', color: 'var(--text-muted)', lineHeight: 1.8 }}>
           <div style={{ fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 4 }}>Data Source</div>
-          <div>5,000 synthetic job listings</div>
+          <div>Analytics: 5,000 synthetic listings</div>
+          <div>Live Jobs: employer feeds</div>
           <div>Indian tech market · 2026</div>
         </div>
       </div>

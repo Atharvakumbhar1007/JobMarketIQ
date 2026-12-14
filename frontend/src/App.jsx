@@ -6,6 +6,7 @@ import SalaryPage from './pages/SalaryPage';
 import LocationsPage from './pages/LocationsPage';
 import SkillGapPage from './pages/SkillGapPage';
 import PredictorPage from './pages/PredictorPage';
+import LiveJobsPage from './pages/LiveJobsPage';
 
 const PAGES = {
   overview: OverviewPage,
@@ -14,6 +15,7 @@ const PAGES = {
   locations: LocationsPage,
   gap: SkillGapPage,
   predictor: PredictorPage,
+  liveJobs: LiveJobsPage,
 };
 
 export default function App() {
