@@ -1,4 +1,6 @@
-# JobMarketIQ 2.0 — audit and development plan
+# JobMarketIQ 2.0 — upgrade history
+
+The early phase notes below record historical implementation and validation status. See the final section and README for current capabilities.
 
 Base inspected: main tree 7603fedbcb4ca78428a12d72c7141570d17cd8ea.
 
@@ -16,8 +18,8 @@ Keep existing analytics, salary prediction and skill-gap endpoints intact. Their
 
 ## Risks and prerequisites
 
-- A `.env` file is tracked publicly. Inspect it privately, rotate any exposed credentials, remove from tracking and consider history cleanup if needed. Do not commit real resumes or secrets.
-- Current CORS settings allow every origin. Restrict before production.
+- At the audit date, a `.env` file was tracked publicly. Inspect it privately, rotate any exposed credentials, remove from tracking and consider history cleanup if needed. Do not commit real resumes or secrets.
+- At the audit date, CORS allowed every origin. The upgrade later restricts default origins.
 - Source API availability, employer terms, rate limits, and data retention need review before enabling boards. Do not crawl arbitrary URLs or submit applications without approval.
 - The existing requirements file includes Windows-specific dependencies; full cross-platform regression has not been run.
 - Greenhouse source presence is not independent link verification or eligibility confirmation. `updated_at` is not necessarily the original posting date.
@@ -82,3 +84,15 @@ Confirm reviewed skills in Resume Intelligence and open Live Jobs. Browser-memor
 - `node --test frontend/tests/*.test.mjs`: 21 isolated tests passed, including six new matching tests.
 - JSX syntax transpilation passed for App, ResumePage and LiveJobsPage.
 - Live employer responses, full Vite compilation, browser interaction, complete upstream regression and production security remain unverified. Next milestone: LangGraph orchestration with structured evidence and explicit review gates.
+
+## Phase 06–11 — integrated local-development prototype
+
+- LangGraph: bounded multi-board read-only workflow, deduplication, matching, experience flags, and explicit review gate. It uses deterministic nodes; optional LLM drafting is a separate service. No autonomous external actions.
+- Application assistance: skill-order suggestions based on confirmed skills, local letter/message templates, optional configured OpenAI Responses API drafts after UI consent, editable review and export. No external form filling or submission.
+- Application tracker: browser-local data, manual statuses, due-date view, deduplication, JSON export, deletion; no cloud synchronization or push notifications.
+- Scheduling: local CLI writes a private report atomically; configure OS scheduler yourself. See DAILY_REPORTS.md.
+- Security: restrictive local CORS, blank .env.example, ignore private artifacts, removal of tracked .env from upgrade branch only, documented unresolved production controls. See SECURITY.md.
+- Validation: add tests for graph, drafts, tracker, daily reports, API smoke and CORS; add GitHub Actions workflow for full regression and frontend build. Prior isolated test results remain historical. New tests and integrated build require confirmed execution.
+- Deployment: local instructions are available in README. Public deployment, provider credentials and live end-to-end tests are not completed.
+
+The default main branch is protected from these changes until review and merge.
