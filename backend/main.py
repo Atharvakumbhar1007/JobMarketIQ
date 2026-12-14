@@ -5,6 +5,7 @@ FastAPI application entry point for JobMarketIQ.
 """
 
 import sys
+import os
 from pathlib import Path
 
 # Add project root to path
@@ -23,21 +24,27 @@ from backend.routers import jobs, skills, salary, analytics, live_jobs, resume, 
 app = FastAPI(
     title="JobMarketIQ API",
     description="AI-powered Job Market & Salary Intelligence Platform",
-    version="1.0.0",
+    version="2.0.0-dev",
     docs_url="/docs",
     redoc_url="/redoc",
 )
 
 # ============================================================
-# CORS — allow all origins for local dev (restrict in prod)
+# CORS — explicit trusted frontend origins only
 # ============================================================
+
+origins = [value.strip() for value in os.getenv(
+    "JOBMARKETIQ_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
+).split(",") if value.strip()]
+if "*" in origins:
+    raise RuntimeError("Wildcard CORS is not supported")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "Accept"],
 )
 
 # ============================================================
@@ -62,7 +69,7 @@ def root():
     return {
         "service": "JobMarketIQ API",
         "status": "running",
-        "version": "1.0.0",
+        "version": "2.0.0-dev",
         "docs": "/docs",
     }
 
