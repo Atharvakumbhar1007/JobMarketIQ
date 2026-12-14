@@ -1,0 +1,31 @@
+name: Browser preview container
+on:
+  push:
+    branches: [deploy/browser-preview]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build production preview
+        run: docker build -t jobmarketiq-preview .
+      - name: Start container and verify routes
+        run: |
+          docker run --name preview -d -p 127.0.0.1:10000:10000 jobmarketiq-preview
+          trap 'docker logs preview; docker rm -f preview' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:10000/health; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:10000/health | python -c 'import json,sys; assert json.load(sys.stdin)["mode"]=="public_preview"'
+          curl -fsS http://127.0.0.1:10000/ | grep -q '<script'
+          curl -fsS http://127.0.0.1:10000/api/analytics/overview | python -c 'import json,sys; assert json.load(sys.stdin)["total_jobs"]>0'
+          curl -fsS http://127.0.0.1:10000/api/salary/predict/options | python -c 'import json,sys; assert isinstance(json.load(sys.stdin),dict)'
+          for route in /api/resume/analyze /api/career/search /api/career/draft; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "http://127.0.0.1:10000$route")
+            case "$code" in 404|405) ;; *) echo "Unexpected status $code for $route"; exit 1;; esac
+          done
