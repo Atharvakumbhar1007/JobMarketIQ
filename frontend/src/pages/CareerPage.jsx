@@ -9,6 +9,13 @@ function ApplicationCard({job, skills, onSave}) {
   const [error,setError] = useState('');
   const [consent,setConsent] = useState(false);
   const [reviewed,setReviewed] = useState(false);
+  const [saved,setSaved] = useState('');
+  function exportDraft() {
+    if (!reviewed || !draft) return;
+    const content = ['APPLICATION DRAFT — review before sending',job.title,'Resume skill order: '+draft.resume_skill_order.join(', '),'',draft.cover_letter,'',draft.outreach,'',...draft.checklist].join('\n');
+    const url=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}));
+    const link=document.createElement('a');link.href=url;link.download='application-draft.txt';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
   const request = useRef(null);
   useEffect(() => () => request.current?.abort(), []);
   const link = safeApplicationUrl(job.application_url);
@@ -36,8 +43,9 @@ function ApplicationCard({job, skills, onSave}) {
       <button type="button" disabled={busy} onClick={() => prepare(false)}>Prepare local drafts</button>
       <button type="button" disabled={busy || !consent} onClick={() => prepare(true)}>Prepare with AI</button>
       {link && <a href={link} target="_blank" rel="noopener noreferrer">Open listing</a>}
-      {onSave && link && <button type="button" onClick={() => onSave(job)}>Save to tracker</button>}
+      {onSave && link && <button type="button" onClick={() => setSaved(onSave(job) ? 'Saved to Application Tracker.' : 'Could not save; check tracker storage.')}>Save to tracker</button>}
     </div>
+    {saved && <p role="status">{saved}</p>}
     <label><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} /> Allow sending this title and reviewed skills to the configured OpenAI API for this draft. Charges may apply; no PDF is sent.</label>
     {busy && <p role="status">Preparing draft…</p>}
     {error && <p role="alert">{error}</p>}
@@ -48,7 +56,7 @@ function ApplicationCard({job, skills, onSave}) {
       <label>Recruiter message<textarea rows={5} value={draft.outreach} onChange={e => {setDraft({...draft,outreach:e.target.value});setReviewed(false);}} /></label>
       <ul>{draft.checklist.map(item => <li key={item}>{item}</li>)}</ul>
       <label><input type="checkbox" checked={reviewed} onChange={e => setReviewed(e.target.checked)} /> I have reviewed these drafts and checked the vacancy requirements.</label>
-      {reviewed && <p role="status">Ready for your manual application. Nothing has been sent or submitted.</p>}
+      {reviewed && <><p role="status">Ready for your manual application. Nothing has been sent or submitted.</p><button type="button" onClick={exportDraft}>Download reviewed application draft</button></>}
     </div>}
   </article>;
 }

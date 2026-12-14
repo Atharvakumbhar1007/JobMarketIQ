@@ -35,7 +35,7 @@ export default function App() {
     try {saveTracker(window.localStorage,next);setTracked(next);setTrackerError('');return true;}
     catch {setTrackerError('Could not save tracker data. Check browser storage or the tracker limit.');return false;}
   }
-  function saveJob(job) {try {if(updateTracker(addJob(tracked,job)))setPage('tracker');else setPage('tracker');}catch(e){setTrackerError(e.message);setPage('tracker');}}
+  function saveJob(job) {try {return updateTracker(addJob(tracked,job));}catch(e){setTrackerError(e.message);return false;}}
 
   const PageComponent = PAGES[page] || OverviewPage;
 
