@@ -4,7 +4,7 @@
 
 JobMarketIQ combines the original data-science and salary-model demonstration with a practical, read-only career workflow. It is designed for early-career software engineers, while leaving hiring and application decisions under the candidate's control.
 
-**Status:** Development prototype on `feature/agentic-ai`. Source code and automated checks are present; full validation and production deployment remain pending.
+**Status:** Development prototype. The core upgrade is merged into main; the browser-preview deployment configuration is on `deploy/browser-preview`. Cloud deployment must be verified separately.
 
 ## Features
 
@@ -151,3 +151,7 @@ docs/                    # Setup, upgrade and security notes
 Read [Security and privacy](docs/SECURITY.md) before exposing this application. The upgrade removes the original tracked .env from the current branch, but not from Git history; rotate any credentials that were exposed. This is not yet a production-ready authenticated service. Do not expose PDF parsing or paid LLM endpoints publicly. Remaining work includes independent application-link verification, additional employer sources, robust eligibility extraction, isolated PDF processing, authentication and rate limiting, secure deployment, and real browser/provider testing. Approved external form automation and delivery notifications are future integrations, not implemented features.
 
 See the [upgrade history](docs/AGENTIC_UPGRADE.md) for technical decisions.
+
+## Public browser preview deployment
+
+See [Deployment guide](docs/DEPLOYMENT.md). The Render Docker configuration serves the frontend and synthetic analytics at one URL. Sensitive resume uploads, live employer requests, and AI drafting are disabled in this public preview. The full career tools remain available in local development. No public URL is claimed until the provider confirms deployment.

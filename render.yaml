@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: jobmarketiq-preview
+    runtime: docker
+    plan: free
+    branch: deploy/browser-preview
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeployTrigger: "off"

@@ -12,6 +12,9 @@ import CareerPage from './pages/CareerPage';
 import TrackerPage from './pages/TrackerPage';
 import {addJob,editJob,loadTracker,saveTracker} from './applicationTracker.mjs';
 
+const PUBLIC_PREVIEW = import.meta.env.VITE_PUBLIC_PREVIEW === '1';
+const PRIVATE_PAGES = ['liveJobs', 'resume', 'career'];
+
 const PAGES = {
   overview: OverviewPage,
   skills: SkillsPage,
@@ -43,7 +46,9 @@ export default function App() {
     <div className="app-layout">
       <Sidebar active={page} onNavigate={setPage} />
       <main className="main-content">
-        {page === 'resume' ? <ResumePage key={page} reviewedSkills={reviewedSkills} onConfirmSkills={setReviewedSkills} /> :
+        {PUBLIC_PREVIEW && <div role="status" style={{padding:16,background:"#16243b",color:"#e2e8f0"}}>Public portfolio preview · Synthetic analytics and browser-local tracker. Live job requests, PDF uploads and AI drafting are disabled.</div>}
+        {PUBLIC_PREVIEW && PRIVATE_PAGES.includes(page) ? <section className="page"><h1 className="page-title">Private career tools</h1><p className="page-subtitle">Available in the local development version. Public deployment requires authentication and resource controls before enabling these tools.</p></section> :
+        page === 'resume' ? <ResumePage key={page} reviewedSkills={reviewedSkills} onConfirmSkills={setReviewedSkills} /> :
           page === 'liveJobs' ? <LiveJobsPage key={page} reviewedSkills={reviewedSkills} onClearSkills={() => setReviewedSkills([])} onReviewResume={() => setPage('resume')} /> :
           page === 'career' ? <CareerPage key={page} reviewedSkills={reviewedSkills} onSave={saveJob} /> :
           page === 'tracker' ? <TrackerPage key={page} rows={tracked} error={trackerError} onUpdate={(id,change)=>updateTracker(editJob(tracked,id,change))} onRemove={id=>updateTracker(tracked.filter(row=>row.id!==id))} onClear={()=>updateTracker([])} /> :
