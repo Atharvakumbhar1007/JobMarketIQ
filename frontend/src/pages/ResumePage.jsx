@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { analyzeResume } from '../resumeApi.mjs';
 import './ResumePage.css';
 
-export default function ResumePage() {
+export default function ResumePage({ reviewedSkills = [], onConfirmSkills }) {
   const [file, setFile] = useState(null);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
@@ -37,6 +37,7 @@ export default function ResumePage() {
         <h1 className="page-title">Resume intelligence</h1>
         <p className="page-subtitle">Extract skill mentions from a text-based PDF and review them yourself.</p>
       </header>
+      {reviewedSkills.length > 0 && <p className="resume-muted">{reviewedSkills.length} previously confirmed skills are in use for matching until replaced or cleared. <button type="button" onClick={() => { onConfirmSkills([]); setConfirmed(false); }}>Clear confirmed skills</button></p>}
       <form className="card resume-form" onSubmit={submit}>
         <label htmlFor="resume-pdf">Resume PDF (up to 5 MiB, 10 pages)</label>
         <input id="resume-pdf" type="file" accept="application/pdf,.pdf" onChange={choose} disabled={busy} required />
@@ -54,8 +55,8 @@ export default function ResumePage() {
               setSelected(prev => e.target.checked ? [...prev, skill] : prev.filter(s => s !== skill)); setConfirmed(false);
             }} />{skill}
           </label>)}</div>
-          <button type="button" onClick={() => setConfirmed(true)}>Confirm selected skills</button>
-          {confirmed && <p role="status">Reviewed {selected.length} skill(s) for this session. No profile has been saved.</p>}
+          <button type="button" onClick={() => { onConfirmSkills([...selected]); setConfirmed(true); }}>Confirm selected skills</button>
+          {confirmed && <p role="status">Confirmed {selected.length} skill(s). Open Live Jobs to rank listings. Skills remain in memory until cleared or the page is refreshed.</p>}
         </>}
       </section>}
     </section>

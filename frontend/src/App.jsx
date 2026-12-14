@@ -22,6 +22,7 @@ const PAGES = {
 
 export default function App() {
   const [page, setPage] = useState('overview');
+  const [reviewedSkills, setReviewedSkills] = useState([]);
 
   const PageComponent = PAGES[page] || OverviewPage;
 
@@ -29,7 +30,9 @@ export default function App() {
     <div className="app-layout">
       <Sidebar active={page} onNavigate={setPage} />
       <main className="main-content">
-        <PageComponent key={page} />
+        {page === 'resume' ? <ResumePage key={page} reviewedSkills={reviewedSkills} onConfirmSkills={setReviewedSkills} /> :
+          page === 'liveJobs' ? <LiveJobsPage key={page} reviewedSkills={reviewedSkills} onClearSkills={() => setReviewedSkills([])} onReviewResume={() => setPage('resume')} /> :
+          <PageComponent key={page} />}
       </main>
     </div>
   );

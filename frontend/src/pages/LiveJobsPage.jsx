@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { getBoards, searchLiveJobs, safeApplicationUrl } from '../liveJobsApi.mjs';
+import { rankJobs } from '../jobMatching.mjs';
 import './LiveJobsPage.css';
 
-function JobCard({ job }) {
+function JobCard({ job, match }) {
   const link = safeApplicationUrl(job.application_url);
   return (
     <article className="card live-job-card">
@@ -12,13 +13,22 @@ function JobCard({ job }) {
         <p className="live-job-status">Published in employer feed · Eligibility not assessed</p>
         <p>Source updated: {job.source_updated_at || 'Not supplied'}</p>
         <p>Application link not independently verified.</p>
+        <div className="live-job-match">
+          {match.score === null ? <p>Skill coverage not scored — confirmed skills or recognized description mentions unavailable.</p> : <>
+            <strong>{match.score}% description skill coverage</strong>
+            <p>Matched: {match.matched.join(', ') || 'None'}</p>
+            <p>Not in reviewed profile: {match.missing.join(', ') || 'None'}</p>
+          </>}
+          <p>Experience phrases: {Array.isArray(job.experience_mentions) && job.experience_mentions.length ? job.experience_mentions.join('; ') : 'No recognized phrase — check the original listing'}</p>
+          <p>Overall eligibility: unassessed. Review original requirements, including graduation and location.</p>
+        </div>
       </div>
       {link ? <a className="live-job-action" href={link} target="_blank" rel="noopener noreferrer">Open employer listing ↗</a> : <span>Application link unavailable</span>}
     </article>
   );
 }
 
-export default function LiveJobsPage() {
+export default function LiveJobsPage({ reviewedSkills = [], onClearSkills, onReviewResume }) {
   const [boards, setBoards] = useState([]);
   const [board, setBoard] = useState('');
   const [title, setTitle] = useState('');
@@ -29,6 +39,7 @@ export default function LiveJobsPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [report, setReport] = useState(null);
+  const [ranked, setRanked] = useState(true);
   const request = useRef(null);
 
   useEffect(() => {
@@ -76,6 +87,13 @@ export default function LiveJobsPage() {
         <h1 className="page-title">Live job discovery</h1>
         <p className="page-subtitle">Browse employer-published Greenhouse listings, separate from JobMarketIQ's synthetic analytics.</p>
       </header>
+      <div className="live-job-message">
+        <p>{reviewedSkills.length ? `${reviewedSkills.length} reviewed skills available for matching.` : 'Confirm skills in Resume Intelligence to enable personalized ranking.'}</p>
+        <button className="live-job-action" type="button" onClick={onReviewResume}>Review resume skills</button>{' '}
+        {reviewedSkills.length > 0 && <><button className="live-job-action" type="button" onClick={onClearSkills}>Clear skills</button>{' '}
+          <label><input type="checkbox" checked={ranked} onChange={e => setRanked(e.target.checked)} /> Rank displayed listings by skill coverage</label></>}
+        <p>Coverage compares dictionary mentions, not mandatory requirements or hiring probability. Only the returned listings are ranked.</p>
+      </div>
       <form className="card live-job-form" onSubmit={onSearch}>
         <label>Employer board
           <select value={board} onChange={e => setBoard(e.target.value)} disabled={boardLoading || !boards.length || loading} required>
@@ -100,7 +118,7 @@ export default function LiveJobsPage() {
         <p role="status">Showing {report.results.length} of {report.total} matching listings from {report.board}.</p>
         <p className="live-job-message">{report.note || 'Published in the source feed; individual application links and eligibility are not independently verified.'}</p>
         {report.total === 0 && <p>No jobs matched these filters. Try a broader search.</p>}
-        {report.results.map(job => <JobCard key={job.id} job={job} />)}
+        {rankJobs(report.results, reviewedSkills, ranked).map(({job, match}) => <JobCard key={job.id} job={job} match={match} />)}
       </section>}
     </section>
   );

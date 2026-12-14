@@ -12,3 +12,6 @@
 .live-job-card .live-job-status { color: var(--color-warning); }
 .live-job-message { padding: 12px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); color: var(--text-secondary); margin-bottom: 12px; }
 @media(max-width: 700px) { .live-job-form, .live-job-card { padding: 16px; } }
+
+.live-job-match { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--color-border); }
+.live-job-match strong { color: var(--color-primary-light); }
