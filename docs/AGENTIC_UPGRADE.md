@@ -68,3 +68,17 @@ Install `requirements-resume.txt` in addition to existing dependencies, then sta
 - Full frontend build/browser testing, full upstream regression, and network calls to employer boards remain unverified. These patches come from a partial snapshot, not a full clone.
 - The parser limits request bytes, page count and extracted text, but these do not fully defend against malicious PDFs or decompression resource exhaustion. Before deployment, use an isolated worker with CPU/memory/time limits, authentication, rate limiting, strict CORS, HTTPS and review dependency vulnerabilities. Do not expose this endpoint to the public yet. Never log or commit real resume content.
 - Next: explainable per-vacancy matching using reviewed skills and explicit requirements. Do not infer years of experience or graduation eligibility from keyword matches.
+
+
+## Personalized job matching (Phase 05)
+
+The Greenhouse adapter requests `content=true` and extracts recognized skill mentions and up to five explicit numeric experience phrases from bounded employer descriptions. Raw HTML is not returned; script/style text is ignored. Oversized or empty descriptions are unscored. The existing 5 MB upstream response limit still applies; boards with large feeds may fail and need pagination or a more selective adapter in future.
+
+Confirm reviewed skills in Resume Intelligence and open Live Jobs. Browser-memory state is shared across those pages until cleared or refreshed. Ranking runs locally in the browser over the returned list (not the entire employer feed). Coverage is the rounded percentage of unique recognized description skill mentions present in the reviewed skills; extra candidate skills do not inflate it. Empty candidate skills, missing descriptions and zero recognized description skills yield no score, not zero. The user can disable ranking or clear confirmed skills. Experience phrases may come from any part of a listing, including preferred criteria, so the UI does not infer eligibility. Degree, graduation, location, work authorization and experience requirements need manual verification. This is deterministic keyword matching, not an LLM, ATS score or hiring probability.
+
+### Validation
+
+- `python -m pytest tests/test_live_jobs.py tests/test_resume.py tests/test_job_evidence.py -q`: 25 isolated tests passed, including five new evidence tests.
+- `node --test frontend/tests/*.test.mjs`: 21 isolated tests passed, including six new matching tests.
+- JSX syntax transpilation passed for App, ResumePage and LiveJobsPage.
+- Live employer responses, full Vite compilation, browser interaction, complete upstream regression and production security remain unverified. Next milestone: LangGraph orchestration with structured evidence and explicit review gates.

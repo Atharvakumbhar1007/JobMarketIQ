@@ -20,8 +20,9 @@ JobMarketIQ is an end-to-end data science platform that analyzes job-market data
 ## JobMarketIQ 2.0 — career tools (development)
 
 - Live Jobs: configured Greenhouse employer feeds, title/location filters and source application URLs. Listings are separate from the synthetic analytics dataset; eligibility and link availability are not independently verified.
-- Resume Intelligence: upload a text-based PDF locally, extract dictionary-based skill mentions, review and select skills for the current session. No resume content or profile is intentionally persisted by this feature; no LLM call is made.
-- Planned: per-vacancy matching, experience and eligibility evidence, LangGraph orchestration, application drafts and tracking, scheduling.
+- Resume Intelligence: upload a text-based PDF locally, extract dictionary-based skill mentions, review and confirm skills for the current session. Confirmed skills are shared with Live Jobs in browser memory; no resume content or profile is intentionally persisted by this feature; no LLM call is made.
+- Personalized matching: request employer descriptions, extract known skill mentions and explicit experience phrases, rank returned listings by reviewed skill coverage, and display matched/missing mentions. Eligibility remains unassessed; coverage is not an ATS score or hiring probability.
+- Planned: evidence-based eligibility checks, LangGraph orchestration, application drafts and tracking, scheduling.
 
 The new endpoints and frontend clients have isolated tests; the complete application, live employer feeds and browser rendering remain unverified. This is not a production-ready upload service. The legacy analytics and salary models use synthetic data; never treat those rows as current vacancies.
 
@@ -103,11 +104,11 @@ Visit `http://localhost:5173` to view the interactive dashboard. Visit `http://l
 
 ### 3. Career tools setup and tests
 
-See [the upgrade guide](docs/AGENTIC_UPGRADE.md) for employer board configuration. Open Career tools → Live Jobs or Resume Intelligence. For resume parsing, use a text-based PDF (max 5 MiB / 10 pages); scanned and encrypted PDFs are unsupported. Review skill mentions before using them. Selection is temporary, and experience and eligibility are not calculated yet.
+See [the upgrade guide](docs/AGENTIC_UPGRADE.md) for employer board configuration. Open Career tools → Live Jobs or Resume Intelligence. For resume parsing, use a text-based PDF (max 5 MiB / 10 pages); scanned and encrypted PDFs are unsupported. Review skill mentions before using them. Confirm the selected skills, then open Live Jobs and search a configured employer board. The page ranks the returned listings by `matched unique description skill mentions / total unique recognized description skill mentions × 100`, unless ranking is disabled. Missing evidence is not scored. Experience phrases are shown for manual review, not used to infer eligibility. Clear confirmed skills at any time or refresh the app.
 
 ```bash
 pip install -r requirements-resume-test.txt
-python -m pytest tests/test_live_jobs.py tests/test_resume.py -q
+python -m pytest tests/test_live_jobs.py tests/test_resume.py tests/test_job_evidence.py -q
 node --test frontend/tests/*.test.mjs
 ```
 
