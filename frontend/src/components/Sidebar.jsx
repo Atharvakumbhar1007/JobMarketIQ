@@ -37,6 +37,11 @@ export default function Sidebar({ active, onNavigate }) {
           <span className="nav-icon">💼</span>
           <span>Live Jobs</span>
         </button>
+        <button className={`nav-item ${active === 'resume' ? 'active' : ''}`}
+          aria-current={active === 'resume' ? 'page' : undefined}
+          onClick={() => onNavigate('resume')} style={{ width: '100%', textAlign: 'left' }}>
+          <span className="nav-icon">📄</span><span>Resume Intelligence</span>
+        </button>
       </nav>
       <div style={{ padding: '16px 24px', borderTop: '1px solid var(--color-border)' }}>
         <div style={{ fontSize: '11px', color: 'var(--text-muted)', lineHeight: 1.8 }}>
