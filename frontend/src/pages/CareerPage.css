@@ -1,0 +1,13 @@
+.career-page { overflow-wrap: anywhere; }
+.career-form,.career-card,.career-drafts,.career-results { display:grid; gap:14px; }
+.career-form { margin-bottom:24px; }
+.career-page fieldset { border:1px solid var(--color-border); border-radius:8px; padding:12px; display:flex; flex-wrap:wrap; gap:12px; }
+.career-page label { display:block; color:var(--text-secondary); }
+.career-page input:not([type=checkbox]),.career-page textarea,.career-page select { display:block; width:100%; background:var(--color-bg); color:var(--text-primary); border:1px solid var(--color-border); border-radius:8px; padding:10px; font:inherit; }
+.career-page button,.career-page a { background:#2563eb; color:white; padding:9px 12px; border:0; border-radius:8px; font:inherit; text-decoration:none; cursor:pointer; width:fit-content; }
+.career-page button:disabled { opacity:.5; cursor:not-allowed; }
+.career-actions { display:flex; flex-wrap:wrap; gap:10px; }
+.career-warning { color:var(--color-warning); }
+.career-drafts { border-top:1px solid var(--color-border); padding-top:14px; }
+.career-drafts ul { padding-left:22px; }
+.career-page :focus-visible { outline:2px solid #93c5fd; outline-offset:3px; }

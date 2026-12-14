@@ -42,6 +42,14 @@ export default function Sidebar({ active, onNavigate }) {
           onClick={() => onNavigate('resume')} style={{ width: '100%', textAlign: 'left' }}>
           <span className="nav-icon">📄</span><span>Resume Intelligence</span>
         </button>
+        <button className={`nav-item ${active === 'career' ? 'active' : ''}`} aria-current={active === 'career' ? 'page' : undefined}
+          onClick={() => onNavigate('career')} style={{ width: '100%', textAlign: 'left' }}>
+          <span className="nav-icon">🧭</span><span>Career Workflow</span>
+        </button>
+        <button className={`nav-item ${active === 'tracker' ? 'active' : ''}`} aria-current={active === 'tracker' ? 'page' : undefined}
+          onClick={() => onNavigate('tracker')} style={{ width: '100%', textAlign: 'left' }}>
+          <span className="nav-icon">📋</span><span>Application Tracker</span>
+        </button>
       </nav>
       <div style={{ padding: '16px 24px', borderTop: '1px solid var(--color-border)' }}>
         <div style={{ fontSize: '11px', color: 'var(--text-muted)', lineHeight: 1.8 }}>

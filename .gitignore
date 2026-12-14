@@ -27,3 +27,15 @@ data/processed/*
 # OS
 .DS_Store
 Thumbs.db
+
+# Private career tools and generated reports
+.env.*
+!.env.example
+private/
+reports/
+*.pdf
+skills.json
+jobmarketiq-applications.json
+.pytest_cache/
+node_modules/
+frontend/dist/
