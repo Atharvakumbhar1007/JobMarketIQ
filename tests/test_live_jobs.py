@@ -12,7 +12,7 @@ ROW = {"id": 123, "title": "Junior Python Developer", "location": {"name": "Pune
 
 def test_feed_and_deduplication():
     def handler(request):
-        assert str(request.url) == "https://boards-api.greenhouse.io/v1/boards/demo/jobs"
+        assert str(request.url) == "https://boards-api.greenhouse.io/v1/boards/demo/jobs?content=true"
         return httpx.Response(200, json={"jobs": [ROW, ROW]})
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
         results = fetch_jobs("demo", client)

@@ -5,6 +5,8 @@ from urllib.parse import urlsplit
 
 import httpx
 
+from backend.services.job_evidence import description_evidence
+
 TOKEN = re.compile(r"[a-zA-Z0-9_-]{1,80}\Z")
 MAX_BYTES = 5_000_000
 
@@ -50,6 +52,7 @@ def normalize_jobs(payload, board, fetched_at):
             "source_updated_at": updated if isinstance(updated, str) else None,
             "fetched_at": fetched_at, "source_status": "published_in_feed",
             "application_link_verified": False,
+            **description_evidence(row.get("content")),
         }
     return list(jobs.values())
 
@@ -57,7 +60,7 @@ def normalize_jobs(payload, board, fetched_at):
 def fetch_jobs(board: str, client: httpx.Client):
     if not valid_board(board):
         raise ValueError("Invalid board token")
-    url = f"https://boards-api.greenhouse.io/v1/boards/{board}/jobs"
+    url = f"https://boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true"
     try:
         with client.stream("GET", url, follow_redirects=False) as response:
             response.raise_for_status()
