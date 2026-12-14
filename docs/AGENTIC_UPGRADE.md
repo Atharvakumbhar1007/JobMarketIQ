@@ -7,7 +7,7 @@ Keep existing analytics, salary prediction and skill-gap endpoints intact. Their
 ## Milestones
 
 1. Audit and regression baseline (source inspection complete; full regression pending).
-2. Read-only live vacancy discovery (first Greenhouse adapter implemented; frontend, caching, independent link checks and live network validation pending).
+2. Read-only live vacancy discovery (first Greenhouse adapter and React search page implemented; caching, independent link checks, full frontend build and live network validation pending).
 3. Private PDF resume parsing and eligibility matching.
 4. LangGraph workflows and evidence-based recommendations.
 5. Draft application documents and outreach for review; supported form filling only where permitted.
@@ -37,4 +37,19 @@ python -m uvicorn backend.main:app --reload --port 8000
 
 PowerShell: `$env:JOBMARKETIQ_GREENHOUSE_BOARDS = "exampleboard"`.
 
-Use `/api/live-jobs/boards` and `/api/live-jobs?board=exampleboard&title=python&location=Pune`. The adapter does not yet have a dashboard, scheduler, experience classifier or persistent storage. Mocked tests validate the adapter and router in isolation: `python -m pytest tests/test_live_jobs.py -q`. A full application and network test is still required.
+Use `/api/live-jobs/boards` and `/api/live-jobs?board=exampleboard&title=python&location=Pune`. The dashboard now has a dedicated Live Jobs page. Scheduling, experience classification and persistent storage remain pending. Mocked tests validate the adapter and router in isolation: `python -m pytest tests/test_live_jobs.py -q`. A full application and network test is still required.
+
+## Live Jobs dashboard (Phase 02 follow-up)
+
+Start the existing backend as above and the existing React frontend with `cd frontend`, `npm ci`, `npm run dev` (use the Node version required by the existing Vite dependency). Optionally set `VITE_API_BASE_URL` in your local frontend environment; the default is `http://localhost:8000`. Open Career tools → Live Jobs. Select a configured board, enter optional title and location substrings, then search. Up to 100 matching feed listings are returned; the total may be larger. The page distinguishes source publication from independent link verification and eligibility. No boards are configured by default. `Remote` as a location filter is text matching, not confirmation of eligibility in India.
+
+### Validation
+
+- `python -m pytest tests/test_live_jobs.py -q`: 10 isolated backend tests passed.
+- `node --test frontend/tests/liveJobsApi.test.mjs`: 8 mocked frontend client tests passed.
+- JSX transpilation syntax checks passed for App, Sidebar and LiveJobsPage using the available TypeScript compiler.
+- Full Vite build, browser rendering, real employer feed calls, and regression tests against the complete repository remain unverified. The local patch workspace is a partial upstream snapshot, not a full clone.
+
+### Next milestone
+
+Private PDF parsing and candidate skill extraction. Do not upload personal resumes into the repository; use synthetic fixtures for tests. Build explainable per-vacancy matching after sufficient real job requirements have been collected.
