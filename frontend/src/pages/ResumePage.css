@@ -1,0 +1,10 @@
+.resume-page .resume-form, .resume-page .resume-results { display: grid; gap: 16px; margin-bottom: 20px; }
+.resume-page .resume-muted { color: var(--text-secondary); font-size: .9rem; }
+.resume-page input[type=file] { max-width: 100%; color: var(--text-primary); }
+.resume-page input[type=file]::file-selector-button, .resume-page button { background: #2563eb; color: #fff; padding: 10px 15px; border: 0; border-radius: 8px; font: inherit; cursor: pointer; }
+.resume-page button { justify-self: start; }
+.resume-page button:disabled { opacity: .55; cursor: not-allowed; }
+.resume-page .resume-skills { display: flex; flex-wrap: wrap; gap: 10px; }
+.resume-page .resume-skills label { display: flex; align-items: center; gap: 7px; border: 1px solid var(--color-border); border-radius: 8px; padding: 8px 12px; }
+.resume-page .resume-error { color: #fca5a5; margin: 12px 0; }
+.resume-page button:focus-visible, .resume-page input:focus-visible { outline: 2px solid #93c5fd; outline-offset: 3px; }
