@@ -34,3 +34,22 @@ def search(request: SearchRequest):
         return run_career_search(boards, skills, request.title, request.location, request.experience_months, request.limit)
     except ImportError as exc:
         raise HTTPException(503, "Install requirements-agentic.txt") from exc
+
+from backend.services.application_drafts import template_draft, ai_draft, DraftError
+
+class DraftRequest(BaseModel):
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=150)]
+    skills: list[Skill] = Field(default_factory=list, max_length=80)
+    job_skills: list[Skill] = Field(default_factory=list, max_length=80)
+    use_ai: bool = False
+
+@router.post("/draft")
+def draft(request: DraftRequest):
+    skills = validate_skills(request.skills)
+    job_skills = validate_skills(request.job_skills)
+    if request.use_ai:
+        try:
+            return ai_draft(request.title, skills, job_skills)
+        except DraftError as exc:
+            raise HTTPException(502, str(exc)) from exc
+    return template_draft(request.title, skills, job_skills)
