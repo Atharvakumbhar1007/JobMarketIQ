@@ -14,7 +14,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend.routers import jobs, skills, salary, analytics, live_jobs, resume
+from backend.routers import jobs, skills, salary, analytics, live_jobs, resume, career
 
 # ============================================================
 # App configuration
@@ -50,6 +50,7 @@ app.include_router(salary.router)
 app.include_router(analytics.router)
 app.include_router(live_jobs.router)
 app.include_router(resume.router)
+app.include_router(career.router)
 
 
 # ============================================================
